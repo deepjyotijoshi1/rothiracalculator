@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roth IRA Calculator: Estimate Your Tax-Free Retirement Savings</title>
+<meta name="description" content="Free Roth IRA calculator. Estimate how much your Roth IRA could grow by retirement, check your contribution limit, and see the taxes you could avoid.">
+<link rel="canonical" href="https://www.example.com/roth-ira-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Roth IRA Calculator">
+<meta property="og:description" content="Estimate your tax-free Roth IRA balance at retirement.">
+<meta property="og:url" content="https://www.example.com/roth-ira-calculator/">
+<meta name="theme-color" content="#13233a">
+<style>
+  /* ===== PAGE TEMPLATE STYLES (edit freely) ===== */
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f5f8fb;color:#13233a;line-height:1.55}
+  a{color:#0c5fbf}
+  .site-header{background:#fff;border-bottom:1px solid #d9e0ea}
+  .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+  .brand{font-weight:700;font-size:1.2rem;color:#13233a;text-decoration:none}
+  .site-nav{display:flex;gap:20px;flex-wrap:wrap}
+  .site-nav a{color:#13233a;text-decoration:none;font-size:.95rem}
+  .site-nav a:hover,.site-nav a:focus-visible{text-decoration:underline}
+  .wrap{width:100%;max-width:1060px;margin:0 auto;padding:0 20px}
+  .page-hero{padding:44px 0 26px}
+  .page-hero h1{margin:0 0 .4em;font-size:clamp(1.8rem,4.5vw,2.6rem);line-height:1.15;letter-spacing:-.01em}
+  .page-hero p{margin:0;max-width:62ch;font-size:1.08rem;color:#3d4d63}
+  main{padding-bottom:56px}
+  .site-footer{background:#13233a;color:#c5d2e6;font-size:.9rem;padding:28px 0}
+  .site-footer a{color:#fff}
+  .site-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .skip{position:absolute;left:-9999px}
+  .skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:10}
+</style>
+<style>
+/* ===== CALCULATOR STYLES ===== */
+.rothcalc{--rc-ink:#13233a;--rc-mute:#5b6b82;--rc-line:#d9e0ea;--rc-bg:#f5f8fb;--rc-card:#fff;--rc-grow:#0c7a62;--rc-base:#9db0cf;--rc-warn:#a4410b;--rc-radius:10px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--rc-ink);line-height:1.55;max-width:1000px;margin:0 auto;box-sizing:border-box}
+.rothcalc *,.rothcalc *::before,.rothcalc *::after{box-sizing:border-box}
+.rothcalc h2,.rothcalc h3{font-family:inherit;color:var(--rc-ink);line-height:1.25;margin:0 0 .6em}
+.rothcalc h2{font-size:1.6rem}
+.rothcalc h3{font-size:1.15rem}
+.rothcalc p{margin:0 0 1em}
+.rothcalc .rc-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+.rothcalc .rc-panel{background:var(--rc-card);border:1px solid var(--rc-line);border-radius:var(--rc-radius);padding:22px}
+.rothcalc .rc-form{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.rothcalc .rc-field{display:flex;flex-direction:column;gap:5px}
+.rothcalc .rc-field.rc-full{grid-column:1/-1}
+.rothcalc label{font-size:.88rem;font-weight:600}
+.rothcalc .rc-hint{font-size:.78rem;color:var(--rc-mute);font-weight:400}
+.rothcalc input,.rothcalc select{width:100%;height:44px;padding:0 12px;font-size:1rem;font-family:inherit;color:var(--rc-ink);background:#fff;border:1px solid #b9c5d6;border-radius:8px;margin:0}
+.rothcalc input:focus-visible,.rothcalc select:focus-visible,.rothcalc summary:focus-visible,.rothcalc button:focus-visible{outline:3px solid #2f6fe4;outline-offset:2px}
+.rothcalc .rc-affix{position:relative}
+.rothcalc .rc-affix span{position:absolute;top:50%;transform:translateY(-50%);color:var(--rc-mute);pointer-events:none}
+.rothcalc .rc-affix.rc-pre span{left:12px}.rothcalc .rc-affix.rc-pre input{padding-left:26px}
+.rothcalc .rc-affix.rc-post span{right:12px}.rothcalc .rc-affix.rc-post input{padding-right:28px}
+.rothcalc .rc-note{grid-column:1/-1;font-size:.85rem;padding:10px 12px;border-radius:8px;background:#eef6f3;border-left:4px solid var(--rc-grow)}
+.rothcalc .rc-note.rc-warn{background:#fdf1e8;border-color:var(--rc-warn);color:#6b2d06}
+.rothcalc .rc-result{background:var(--rc-ink);color:#fff;border-radius:var(--rc-radius);padding:24px}
+.rothcalc .rc-result .rc-lead{font-size:.95rem;color:#c5d2e6;margin:0 0 4px}
+.rothcalc .rc-total{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:0;line-height:1.1}
+.rothcalc .rc-sub{font-size:.88rem;color:#c5d2e6;margin:6px 0 0}
+.rothcalc .rc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.18)}
+.rothcalc .rc-stat b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.rothcalc .rc-stat span{font-size:.8rem;color:#c5d2e6}
+.rothcalc .rc-tax{margin-top:16px;font-size:.92rem;background:rgba(255,255,255,.08);border-radius:8px;padding:12px 14px}
+.rothcalc .rc-chartwrap{margin-top:20px}
+.rothcalc .rc-legend{display:flex;gap:18px;font-size:.82rem;color:var(--rc-mute);margin:0 0 6px;flex-wrap:wrap}
+.rothcalc .rc-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rothcalc svg{width:100%;height:auto;display:block}
+.rothcalc .rc-bar{transition:opacity .15s}
+.rothcalc .rc-bar:hover{opacity:.75}
+.rothcalc details{border:1px solid var(--rc-line);border-radius:8px;background:#fff;margin:0 0 10px}
+.rothcalc summary{cursor:pointer;padding:13px 16px;font-weight:600}
+.rothcalc details>div{padding:0 16px 14px}
+.rothcalc .rc-tablewrap{overflow-x:auto;max-height:340px;overflow-y:auto}
+.rothcalc table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+.rothcalc th,.rothcalc td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--rc-line);white-space:nowrap}
+.rothcalc th:first-child,.rothcalc td:first-child{text-align:left}
+.rothcalc thead th{position:sticky;top:0;background:#eef2f7}
+.rothcalc .rc-info{margin-top:36px}
+.rothcalc .rc-disc{font-size:.8rem;color:var(--rc-mute);margin-top:20px}
+.rothcalc .rc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:820px){.rothcalc .rc-grid{grid-template-columns:1fr}}
+@media (max-width:480px){.rothcalc .rc-form{grid-template-columns:1fr}.rothcalc .rc-stats{grid-template-columns:1fr 1fr}.rothcalc .rc-panel,.rothcalc .rc-result{padding:16px}}
+@media (prefers-reduced-motion:reduce){.rothcalc *{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">Your Site Name</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/calculators/">Calculators</a>
+      <a href="/blog/">Blog</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>Roth IRA calculator</h1>
+      <p>See how much your Roth IRA could grow by retirement, and how much tax-free money you could have. Results update as you type.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+<div class="rothcalc" id="rothcalc">
+      <div class="rc-grid">
+        <form class="rc-panel rc-form" id="rc-form" onsubmit="return false" novalidate>
+          <div class="rc-field">
+            <label for="rc-age">Current age</label>
+            <input id="rc-age" type="number" inputmode="numeric" min="18" max="90" value="30">
+          </div>
+          <div class="rc-field">
+            <label for="rc-retire">Retirement age</label>
+            <input id="rc-retire" type="number" inputmode="numeric" min="19" max="100" value="65">
+          </div>
+          <div class="rc-field">
+            <label for="rc-balance">Current Roth IRA balance</label>
+            <div class="rc-affix rc-pre"><span>$</span><input id="rc-balance" type="number" inputmode="decimal" min="0" step="100" value="10000"></div>
+          </div>
+          <div class="rc-field">
+            <label for="rc-contrib">Yearly contribution</label>
+            <div class="rc-affix rc-pre"><span>$</span><input id="rc-contrib" type="number" inputmode="decimal" min="0" step="100" value="6000"></div>
+          </div>
+          <div class="rc-field">
+            <label for="rc-return">Expected annual return</label>
+            <div class="rc-affix rc-post"><input id="rc-return" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="7"><span>%</span></div>
+          </div>
+          <div class="rc-field">
+            <label for="rc-inc">Yearly contribution increase</label>
+            <div class="rc-affix rc-post"><input id="rc-inc" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="2"><span>%</span></div>
+          </div>
+          <div class="rc-field">
+            <label for="rc-status">Tax filing status</label>
+            <select id="rc-status">
+              <option value="single">Single / head of household</option>
+              <option value="mfj">Married filing jointly</option>
+              <option value="mfs">Married filing separately</option>
+            </select>
+          </div>
+          <div class="rc-field">
+            <label for="rc-magi">Modified adjusted gross income</label>
+            <div class="rc-affix rc-pre"><span>$</span><input id="rc-magi" type="number" inputmode="decimal" min="0" step="1000" value="90000"></div>
+          </div>
+          <div class="rc-field">
+            <label for="rc-infl">Inflation</label>
+            <div class="rc-affix rc-post"><input id="rc-infl" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="2.5"><span>%</span></div>
+            <span class="rc-hint">Used for today's-dollars value</span>
+          </div>
+          <div class="rc-field">
+            <label for="rc-tax">Tax rate in retirement</label>
+            <div class="rc-affix rc-post"><input id="rc-tax" type="number" inputmode="decimal" min="0" max="50" step="1" value="22"><span>%</span></div>
+            <span class="rc-hint">Used to show taxes avoided</span>
+          </div>
+          <div class="rc-note" id="rc-elig" role="status" aria-live="polite"></div>
+        </form>
+    
+        <div>
+          <div class="rc-result" aria-live="polite">
+            <p class="rc-lead">Your Roth IRA at retirement</p>
+            <p class="rc-total" id="rc-out-total">$0</p>
+            <p class="rc-sub" id="rc-out-real">$0 in today's dollars</p>
+            <div class="rc-stats">
+              <div class="rc-stat"><b id="rc-out-contrib">$0</b><span>You put in</span></div>
+              <div class="rc-stat"><b id="rc-out-growth">$0</b><span>Investment growth</span></div>
+              <div class="rc-stat"><b id="rc-out-years">0</b><span>Years of saving</span></div>
+            </div>
+            <div class="rc-tax" id="rc-out-tax"></div>
+          </div>
+    
+          <div class="rc-panel rc-chartwrap">
+            <div class="rc-legend">
+              <span><i style="background:var(--rc-base)"></i>Your money in</span>
+              <span><i style="background:var(--rc-grow)"></i>Growth</span>
+            </div>
+            <div id="rc-chart" role="img" aria-label="Bar chart of projected Roth IRA balance by year"></div>
+          </div>
+        </div>
+      </div>
+    
+      <div class="rc-info">
+        <details>
+          <summary>Year-by-year breakdown</summary>
+          <div class="rc-tablewrap">
+            <table>
+              <thead><tr><th>Age</th><th>Contributed</th><th>Growth</th><th>Balance</th></tr></thead>
+              <tbody id="rc-rows"></tbody>
+            </table>
+          </div>
+        </details>
+    
+        <h3>How this Roth IRA calculator works</h3>
+        <p>The calculator starts with your current balance, adds your yearly contribution in 12 equal monthly deposits, and compounds the balance monthly at your expected return. Your contribution rises by the yearly increase you choose. Qualified withdrawals from a Roth IRA are tax-free, so the final balance is money you can keep.</p>
+    
+        <details>
+          <summary>What is the Roth IRA contribution limit?</summary>
+          <div><p id="rc-faq-limit"></p></div>
+        </details>
+        <details>
+          <summary>Who can contribute to a Roth IRA?</summary>
+          <div><p>You need earned income, and your modified adjusted gross income (MAGI) must be below the IRS phase-out range for your filing status. Inside the range you can contribute a reduced amount. Above it, you can't contribute directly.</p></div>
+        </details>
+        <details>
+          <summary>When can I withdraw Roth IRA earnings tax-free?</summary>
+          <div><p>Generally when you are 59½ or older and your first Roth IRA was opened at least five years ago. You can withdraw your own contributions (not earnings) at any time without tax or penalty.</p></div>
+        </details>
+        <details>
+          <summary>What return should I assume?</summary>
+          <div><p>Historical long-term stock market returns have averaged roughly 7% a year after inflation or 10% before it, but they vary widely year to year and the future may differ. Try several rates to see a range of outcomes.</p></div>
+        </details>
+    
+        <p class="rc-disc">This calculator is for education and estimates only. It is not tax, legal, or investment advice. Contribution limits and income ranges are set by the IRS and can change; confirm current figures at irs.gov or with a qualified professional.</p>
+      </div>
+    </div>
+    
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"Who can contribute to a Roth IRA?","acceptedAnswer":{"@type":"Answer","text":"You need earned income, and your modified adjusted gross income must be below the IRS phase-out range for your filing status."}},
+    {"@type":"Question","name":"When can I withdraw Roth IRA earnings tax-free?","acceptedAnswer":{"@type":"Answer","text":"Generally when you are 59½ or older and your first Roth IRA was opened at least five years ago."}}
+    ]}
+    </script>
+    
+    <script>
+    (function () {
+      'use strict';
+    
+      /* ===== UPDATE EACH YEAR (IRS figures) ===== */
+      var CONFIG = {
+        year: 2026,
+        limit: 7500,          // base annual contribution limit
+        catchUp: 1100,        // extra for age 50+
+        catchUpAge: 50,
+        phaseOut: {           // [start, end] of MAGI phase-out
+          single: [153000, 168000],
+          mfj: [242000, 252000],
+          mfs: [0, 10000]
+        }
+      };
+      /* ========================================= */
+    
+      var root = document.getElementById('rothcalc');
+      if (!root) return;
+      var $ = function (id) { return document.getElementById(id); };
+      var ids = ['age', 'retire', 'balance', 'contrib', 'return', 'inc', 'status', 'magi', 'infl', 'tax'];
+    
+      var usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+      function money(n) { return usd0.format(Math.round(n)); }
+      function compact(n) {
+        if (n >= 1e6) return '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M';
+        if (n >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
+        return '$' + Math.round(n);
+      }
+      function num(id, min, max, fallback) {
+        var v = parseFloat($('rc-' + id).value);
+        if (isNaN(v)) v = fallback;
+        return Math.min(max, Math.max(min, v));
+      }
+    
+      function allowedLimit(age, status, magi) {
+        var base = CONFIG.limit + (age >= CONFIG.catchUpAge ? CONFIG.catchUp : 0);
+        var r = CONFIG.phaseOut[status];
+        if (magi < r[0]) return { max: base, base: base, state: 'full' };
+        if (magi >= r[1]) return { max: 0, base: base, state: 'none' };
+        var reduced = base * (1 - (magi - r[0]) / (r[1] - r[0]));
+        reduced = Math.ceil(reduced / 10) * 10;      // IRS rounds up to next $10
+        if (reduced < 200) reduced = 200;            // $200 minimum
+        return { max: Math.min(base, reduced), base: base, state: 'reduced' };
+      }
+    
+      function project(p) {
+        var years = p.retire - p.age;
+        var m = Math.pow(1 + p.ret / 100, 1 / 12) - 1;
+        var bal = p.balance, put = p.balance, contrib = p.contrib, rows = [];
+        for (var y = 1; y <= years; y++) {
+          for (var i = 0; i < 12; i++) bal = bal * (1 + m) + contrib / 12;
+          put += contrib;
+          rows.push({ age: p.age + y, put: put, growth: bal - put, bal: bal });
+          contrib *= 1 + p.inc / 100;
+        }
+        return { rows: rows, years: years, bal: bal, put: put };
+      }
+    
+      function drawChart(rows) {
+        var W = 640, H = 270, L = 48, B = 28, T = 10, R = 8;
+        var max = 0, i;
+        for (i = 0; i < rows.length; i++) max = Math.max(max, rows[i].bal);
+        if (!max) { $('rc-chart').innerHTML = ''; return; }
+        var step = Math.pow(10, Math.floor(Math.log10(max / 4)));
+        var m = max / 4 / step;
+        step *= m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10;
+        var top = Math.ceil(max / step) * step;
+        var pw = W - L - R, ph = H - T - B, bw = pw / rows.length;
+        var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">';
+        for (var v = 0; v <= top + 1; v += step) {
+          var y = T + ph - (v / top) * ph;
+          s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#d9e0ea" stroke-width="1"/>' +
+               '<text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#5b6b82">' + compact(v) + '</text>';
+        }
+        var every = Math.ceil(rows.length / 8);
+        for (i = 0; i < rows.length; i++) {
+          var r = rows[i], x = L + i * bw, gap = Math.min(3, bw * .2);
+          var hp = (Math.max(r.put, 0) / top) * ph, hg = (Math.max(r.growth, 0) / top) * ph;
+          s += '<g class="rc-bar"><title>Age ' + r.age + ': ' + money(r.bal) + '</title>' +
+               '<rect x="' + (x + gap / 2) + '" y="' + (T + ph - hp) + '" width="' + Math.max(bw - gap, 1) + '" height="' + hp + '" fill="#9db0cf"/>' +
+               '<rect x="' + (x + gap / 2) + '" y="' + (T + ph - hp - hg) + '" width="' + Math.max(bw - gap, 1) + '" height="' + hg + '" fill="#0c7a62"/></g>';
+          if (i % every === 0 || i === rows.length - 1) {
+            s += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#5b6b82">' + r.age + '</text>';
+          }
+        }
+        $('rc-chart').innerHTML = s + '</svg>';
+      }
+    
+      function calc() {
+        var p = {
+          age: Math.round(num('age', 18, 90, 30)),
+          retire: Math.round(num('retire', 19, 100, 65)),
+          balance: num('balance', 0, 1e9, 0),
+          contrib: num('contrib', 0, 1e7, 0),
+          ret: num('return', 0, 20, 7),
+          inc: num('inc', 0, 20, 0),
+          magi: num('magi', 0, 1e9, 0),
+          infl: num('infl', 0, 15, 2.5),
+          tax: num('tax', 0, 50, 22),
+          status: $('rc-status').value
+        };
+        var elig = $('rc-elig'), lim = allowedLimit(p.age, p.status, p.magi);
+    
+        if (p.retire <= p.age) {
+          elig.className = 'rc-note rc-warn';
+          elig.textContent = 'Retirement age must be higher than your current age.';
+          return;
+        }
+    
+        var note, warn = false;
+        if (lim.state === 'none') {
+          note = 'At this income your direct Roth IRA contribution limit is $0 for ' + CONFIG.year + '. Contributions below are shown for illustration only.';
+          warn = true;
+        } else if (p.contrib > lim.max) {
+          note = 'Your ' + CONFIG.year + ' limit is ' + money(lim.max) + (lim.state === 'reduced' ? ' (reduced by your income)' : '') + '. Contributions above it are shown for illustration but are not allowed.';
+          warn = true;
+        } else if (lim.state === 'reduced') {
+          note = 'Your income reduces your ' + CONFIG.year + ' limit to ' + money(lim.max) + '. Your contribution fits.';
+        } else {
+          note = 'You can contribute up to ' + money(lim.max) + ' in ' + CONFIG.year + '. Your contribution fits.';
+        }
+        elig.className = 'rc-note' + (warn ? ' rc-warn' : '');
+        elig.textContent = note;
+    
+        var out = project(p);
+        var real = out.bal / Math.pow(1 + p.infl / 100, out.years);
+        $('rc-out-total').textContent = money(out.bal);
+        $('rc-out-real').textContent = money(real) + ' in today\u2019s dollars';
+        $('rc-out-contrib').textContent = money(out.put);
+        $('rc-out-growth').textContent = money(out.bal - out.put);
+        $('rc-out-years').textContent = out.years;
+        $('rc-out-tax').innerHTML = 'A traditional IRA of the same size would owe about <strong>' + money(out.bal * p.tax / 100) +
+          '</strong> in tax at a ' + p.tax + '% rate. Qualified Roth withdrawals owe none.';
+    
+        drawChart(out.rows);
+        var h = '';
+        for (var i = 0; i < out.rows.length; i++) {
+          var r = out.rows[i];
+          h += '<tr><td>' + r.age + '</td><td>' + money(r.put) + '</td><td>' + money(r.growth) + '</td><td>' + money(r.bal) + '</td></tr>';
+        }
+        $('rc-rows').innerHTML = h;
+        $('rc-faq-limit').textContent = 'For ' + CONFIG.year + ' the limit is ' + money(CONFIG.limit) + ', or ' + money(CONFIG.limit + CONFIG.catchUp) +
+          ' if you are ' + CONFIG.catchUpAge + ' or older. The limit applies across all your IRAs combined and can be reduced by income.';
+      }
+    
+      ids.forEach(function (id) {
+        var el = $('rc-' + id);
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+    </script>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; <span id="yr">2026</span> Your Site Name. All rights reserved.</span>
+    <span><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; <a href="/disclaimer/">Disclaimer</a></span>
+  </div>
+</footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+</body>
+</html>
